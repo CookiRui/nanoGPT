@@ -23,9 +23,9 @@ for arg in sys.argv[1:]:
         assert not arg.startswith('--')
         config_file = arg
         print(f"使用配置文件覆盖: {config_file}:")
-        with open(config_file) as f:
+        with open(config_file, encoding='utf-8') as f:
             print(f.read())
-        exec(open(config_file).read())
+        exec(open(config_file, encoding='utf-8').read())
     else:
         # 假设它是 --key=value 参数
         assert arg.startswith('--')

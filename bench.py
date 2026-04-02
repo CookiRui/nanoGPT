@@ -18,7 +18,7 @@ device = 'cuda' # 示例: 'cpu', 'cuda', 'cuda:0', 'cuda:1' 等
 dtype = 'bfloat16' if torch.cuda.is_available() and torch.cuda.is_bf16_supported() else 'float16' # 'float32' 或 'bfloat16' 或 'float16'
 compile = True # 使用 PyTorch 2.0 编译模型以加速
 profile = False # 使用 PyTorch 性能分析器，还是简单的基准测试？
-exec(open('configurator.py').read()) # 从命令行或配置文件覆盖
+exec(open('configurator.py', encoding='utf-8').read()) # 从命令行或配置文件覆盖
 # -----------------------------------------------------------------------------
 
 torch.manual_seed(seed)
