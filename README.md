@@ -6,55 +6,55 @@
 
 ---
 
-**Update Nov 2025** nanoGPT has a new and improved cousin called [nanochat](https://github.com/karpathy/nanochat). It is very likely you meant to use/find nanochat instead. nanoGPT (this repo) is now very old and deprecated but I will leave it up for posterity.
+**2025年11月更新** nanoGPT 有了一个更新更好的兄弟项目 [nanochat](https://github.com/karpathy/nanochat)。你很可能想找的是 nanochat。nanoGPT（本仓库）已经比较老旧并已弃用，但会保留作为参考。
 
 ---
 
-The simplest, fastest repository for training/finetuning medium-sized GPTs. It is a rewrite of [minGPT](https://github.com/karpathy/minGPT) that prioritizes teeth over education. Still under active development, but currently the file `train.py` reproduces GPT-2 (124M) on OpenWebText, running on a single 8XA100 40GB node in about 4 days of training. The code itself is plain and readable: `train.py` is a ~300-line boilerplate training loop and `model.py` a ~300-line GPT model definition, which can optionally load the GPT-2 weights from OpenAI. That's it.
+最简洁、最快速的中等规模 GPT 训练/微调仓库。它是 [minGPT](https://github.com/karpathy/minGPT) 的重写版本，更注重实用性而非教学性。目前仍在积极开发中，当前 `train.py` 可以在单个 8×A100 40GB 节点上用约 4 天时间在 OpenWebText 上复现 GPT-2 (124M)。代码本身简洁易读：`train.py` 是约 300 行的标准训练循环，`model.py` 是约 300 行的 GPT 模型定义，可以选择性地加载 OpenAI 的 GPT-2 权重。就这些。
 
 ![repro124m](assets/gpt2_124M_loss.png)
 
-Because the code is so simple, it is very easy to hack to your needs, train new models from scratch, or finetune pretrained checkpoints (e.g. biggest one currently available as a starting point would be the GPT-2 1.3B model from OpenAI).
+因为代码非常简单，所以你可以轻松地按需修改、从零训练新模型、或者微调预训练的检查点（例如，目前可用的最大起点是 OpenAI 的 GPT-2 1.3B 模型）。
 
-## install
+## 安装
 
 ```
 pip install torch numpy transformers datasets tiktoken wandb tqdm
 ```
 
-Dependencies:
+依赖项：
 
 - [pytorch](https://pytorch.org) <3
 - [numpy](https://numpy.org/install/) <3
--  `transformers` for huggingface transformers <3 (to load GPT-2 checkpoints)
--  `datasets` for huggingface datasets <3 (if you want to download + preprocess OpenWebText)
--  `tiktoken` for OpenAI's fast BPE code <3
--  `wandb` for optional logging <3
--  `tqdm` for progress bars <3
+-  `transformers` 用于 huggingface transformers <3（加载 GPT-2 检查点）
+-  `datasets` 用于 huggingface datasets <3（如果你想下载和预处理 OpenWebText）
+-  `tiktoken` 用于 OpenAI 的快速 BPE 编码 <3
+-  `wandb` 用于可选的日志记录 <3
+-  `tqdm` 用于进度条 <3
 
-## quick start
+## 快速开始
 
-If you are not a deep learning professional and you just want to feel the magic and get your feet wet, the fastest way to get started is to train a character-level GPT on the works of Shakespeare. First, we download it as a single (1MB) file and turn it from raw text into one large stream of integers:
+如果你不是深度学习专业人士，只是想感受一下魔力、初步体验，最快的入门方式是在莎士比亚作品上训练一个字符级 GPT。首先，下载数据集（1MB 的单个文件），并将原始文本转换为一长串整数：
 
 ```sh
 python data/shakespeare_char/prepare.py
 ```
 
-This creates a `train.bin` and `val.bin` in that data directory. Now it is time to train your GPT. The size of it very much depends on the computational resources of your system:
+这会在数据目录中创建 `train.bin` 和 `val.bin`。现在可以开始训练你的 GPT 了。模型大小很大程度上取决于你的计算资源：
 
-**I have a GPU**. Great, we can quickly train a baby GPT with the settings provided in the [config/train_shakespeare_char.py](config/train_shakespeare_char.py) config file:
+**我有 GPU**。很好，我们可以用 [config/train_shakespeare_char.py](config/train_shakespeare_char.py) 配置文件中的设置快速训练一个小型 GPT：
 
 ```sh
 python train.py config/train_shakespeare_char.py
 ```
 
-If you peek inside it, you'll see that we're training a GPT with a context size of up to 256 characters, 384 feature channels, and it is a 6-layer Transformer with 6 heads in each layer. On one A100 GPU this training run takes about 3 minutes and the best validation loss is 1.4697. Based on the configuration, the model checkpoints are being written into the `--out_dir` directory `out-shakespeare-char`. So once the training finishes we can sample from the best model by pointing the sampling script at this directory:
+如果你查看配置文件，会发现我们训练的 GPT 上下文长度为 256 个字符，384 个特征通道，是一个 6 层 Transformer，每层 6 个注意力头。在一块 A100 GPU 上，训练大约需要 3 分钟，最佳验证损失为 1.4697。根据配置，模型检查点会写入 `--out_dir` 目录 `out-shakespeare-char`。训练完成后，我们可以通过将采样脚本指向该目录来生成文本：
 
 ```sh
 python sample.py --out_dir=out-shakespeare-char
 ```
 
-This generates a few samples, for example:
+生成的样本示例：
 
 ```
 ANGELO:
@@ -77,20 +77,20 @@ That I leave, to fight with over-liking
 Hasting in a roseman.
 ```
 
-lol  `¯\_(ツ)_/¯`. Not bad for a character-level model after 3 minutes of training on a GPU. Better results are quite likely obtainable by instead finetuning a pretrained GPT-2 model on this dataset (see finetuning section later).
+哈哈 `¯\_(ツ)_/¯`。对于一个在 GPU 上训练 3 分钟的字符级模型来说还不错。通过微调预训练的 GPT-2 模型可能会获得更好的效果（见后面的微调部分）。
 
-**I only have a macbook** (or other cheap computer). No worries, we can still train a GPT but we want to dial things down a notch. I recommend getting the bleeding edge PyTorch nightly ([select it here](https://pytorch.org/get-started/locally/) when installing) as it is currently quite likely to make your code more efficient. But even without it, a simple train run could look as follows:
+**我只有 MacBook**（或其他普通电脑）。没关系，我们仍然可以训练 GPT，只是需要缩小规模。建议安装最新的 PyTorch nightly 版本（[在这里选择](https://pytorch.org/get-started/locally/)），它很可能会让代码运行更高效。即使没有 nightly 版本，简单的训练也可以这样运行：
 
 ```sh
 python train.py config/train_shakespeare_char.py --device=cpu --compile=False --eval_iters=20 --log_interval=1 --block_size=64 --batch_size=12 --n_layer=4 --n_head=4 --n_embd=128 --max_iters=2000 --lr_decay_iters=2000 --dropout=0.0
 ```
 
-Here, since we are running on CPU instead of GPU we must set both `--device=cpu` and also turn off PyTorch 2.0 compile with `--compile=False`. Then when we evaluate we get a bit more noisy but faster estimate (`--eval_iters=20`, down from 200), our context size is only 64 characters instead of 256, and the batch size only 12 examples per iteration, not 64. We'll also use a much smaller Transformer (4 layers, 4 heads, 128 embedding size), and decrease the number of iterations to 2000 (and correspondingly usually decay the learning rate to around max_iters with `--lr_decay_iters`). Because our network is so small we also ease down on regularization (`--dropout=0.0`). This still runs in about ~3 minutes, but gets us a loss of only 1.88 and therefore also worse samples, but it's still good fun:
+这里，因为我们在 CPU 而不是 GPU 上运行，必须设置 `--device=cpu` 并关闭 PyTorch 2.0 编译 `--compile=False`。然后评估时使用更少的迭代次数以获得更快但噪声更大的估计（`--eval_iters=20`，从 200 降低），上下文长度只有 64 个字符而不是 256，批大小也只有 12 而不是 64。我们还使用更小的 Transformer（4 层、4 个头、128 维嵌入），并将迭代次数减少到 2000（相应地用 `--lr_decay_iters` 将学习率衰减到 max_iters 附近）。因为网络很小，我们也放宽了正则化（`--dropout=0.0`）。这仍然只需约 3 分钟，但损失只降到 1.88，因此生成的样本质量也较差，不过仍然很有趣：
 
 ```sh
 python sample.py --out_dir=out-shakespeare-char --device=cpu
 ```
-Generates samples like this:
+生成的样本示例：
 
 ```
 GLEORKEN VINGHARD III:
@@ -100,42 +100,42 @@ bot thou the sought bechive in that to doth groan you,
 No relving thee post mose the wear
 ```
 
-Not bad for ~3 minutes on a CPU, for a hint of the right character gestalt. If you're willing to wait longer, feel free to tune the hyperparameters, increase the size of the network, the context length (`--block_size`), the length of training, etc.
+对于在 CPU 上运行约 3 分钟来说还不错，已经有了正确的字符风格。如果你愿意等更长时间，可以随意调整超参数、增大网络规模、上下文长度（`--block_size`）、训练时长等。
 
-Finally, on Apple Silicon Macbooks and with a recent PyTorch version make sure to add `--device=mps` (short for "Metal Performance Shaders"); PyTorch then uses the on-chip GPU that can *significantly* accelerate training (2-3X) and allow you to use larger networks. See [Issue 28](https://github.com/karpathy/nanoGPT/issues/28) for more.
+最后，在 Apple Silicon MacBook 上，使用较新版本的 PyTorch 时记得添加 `--device=mps`（即"Metal Performance Shaders"）；PyTorch 会使用芯片内置的 GPU，可以*显著*加速训练（2-3倍），并允许使用更大的网络。更多信息见 [Issue 28](https://github.com/karpathy/nanoGPT/issues/28)。
 
-## reproducing GPT-2
+## 复现 GPT-2
 
-A more serious deep learning professional may be more interested in reproducing GPT-2 results. So here we go - we first tokenize the dataset, in this case the [OpenWebText](https://openwebtext2.readthedocs.io/en/latest/), an open reproduction of OpenAI's (private) WebText:
+更有经验的深度学习从业者可能更感兴趣的是复现 GPT-2 的结果。那我们开始 - 首先对数据集进行分词处理，本例中使用 [OpenWebText](https://openwebtext2.readthedocs.io/en/latest/)，这是 OpenAI（私有）WebText 的开源复现版本：
 
 ```sh
 python data/openwebtext/prepare.py
 ```
 
-This downloads and tokenizes the [OpenWebText](https://huggingface.co/datasets/openwebtext) dataset. It will create a `train.bin` and `val.bin` which holds the GPT2 BPE token ids in one sequence, stored as raw uint16 bytes. Then we're ready to kick off training. To reproduce GPT-2 (124M) you'll want at least an 8X A100 40GB node and run:
+这会下载并分词 [OpenWebText](https://huggingface.co/datasets/openwebtext) 数据集。它会创建 `train.bin` 和 `val.bin`，其中包含以原始 uint16 字节存储的连续 GPT-2 BPE token id。然后我们就可以开始训练了。要复现 GPT-2 (124M)，你至少需要一个 8×A100 40GB 节点，运行：
 
 ```sh
 torchrun --standalone --nproc_per_node=8 train.py config/train_gpt2.py
 ```
 
-This will run for about 4 days using PyTorch Distributed Data Parallel (DDP) and go down to loss of ~2.85. Now, a GPT-2 model just evaluated on OWT gets a val loss of about 3.11, but if you finetune it it will come down to ~2.85 territory (due to an apparent domain gap), making the two models ~match.
+使用 PyTorch 分布式数据并行（DDP）训练约 4 天，损失会降到约 2.85。GPT-2 模型直接在 OWT 上评估的验证损失约为 3.11，但如果微调一段时间，损失会降到约 2.85 附近（由于明显的领域差异），使两个模型大致匹配。
 
-If you're in a cluster environment and you are blessed with multiple GPU nodes you can make GPU go brrrr e.g. across 2 nodes like:
+如果你在集群环境中，有多个 GPU 节点，可以让 GPU 全速运行，例如跨 2 个节点：
 
 ```sh
-# Run on the first (master) node with example IP 123.456.123.456:
+# 在第一个（主）节点上运行，示例 IP 为 123.456.123.456：
 torchrun --nproc_per_node=8 --nnodes=2 --node_rank=0 --master_addr=123.456.123.456 --master_port=1234 train.py
-# Run on the worker node:
+# 在工作节点上运行：
 torchrun --nproc_per_node=8 --nnodes=2 --node_rank=1 --master_addr=123.456.123.456 --master_port=1234 train.py
 ```
 
-It is a good idea to benchmark your interconnect (e.g. iperf3). In particular, if you don't have Infiniband then also prepend `NCCL_IB_DISABLE=1` to the above launches. Your multinode training will work, but most likely _crawl_. By default checkpoints are periodically written to the `--out_dir`. We can sample from the model by simply `python sample.py`.
+建议先测试一下网络带宽（例如用 iperf3）。特别是，如果没有 Infiniband，还需要在上面的命令前加上 `NCCL_IB_DISABLE=1`。多节点训练可以运行，但很可能会*非常慢*。默认情况下检查点会定期写入 `--out_dir`。我们可以简单地用 `python sample.py` 从模型中采样。
 
-Finally, to train on a single GPU simply run the `python train.py` script. Have a look at all of its args, the script tries to be very readable, hackable and transparent. You'll most likely want to tune a number of those variables depending on your needs.
+最后，要在单个 GPU 上训练，直接运行 `python train.py` 脚本即可。查看它的所有参数，脚本力求可读、可修改且透明。你很可能需要根据自己的需求调整其中一些变量。
 
-## baselines
+## 基准测试
 
-OpenAI GPT-2 checkpoints allow us to get some baselines in place for openwebtext. We can get the numbers as follows:
+OpenAI GPT-2 检查点可以让我们在 OpenWebText 上建立一些基准。我们可以通过以下方式获取数据：
 
 ```sh
 $ python train.py config/eval_gpt2.py
@@ -144,26 +144,26 @@ $ python train.py config/eval_gpt2_large.py
 $ python train.py config/eval_gpt2_xl.py
 ```
 
-and observe the following losses on train and val:
+观察到的训练和验证损失如下：
 
-| model | params | train loss | val loss |
+| 模型 | 参数量 | 训练损失 | 验证损失 |
 | ------| ------ | ---------- | -------- |
 | gpt2 | 124M         | 3.11  | 3.12     |
 | gpt2-medium | 350M  | 2.85  | 2.84     |
 | gpt2-large | 774M   | 2.66  | 2.67     |
 | gpt2-xl | 1558M     | 2.56  | 2.54     |
 
-However, we have to note that GPT-2 was trained on (closed, never released) WebText, while OpenWebText is just a best-effort open reproduction of this dataset. This means there is a dataset domain gap. Indeed, taking the GPT-2 (124M) checkpoint and finetuning on OWT directly for a while reaches loss down to ~2.85. This then becomes the more appropriate baseline w.r.t. reproduction.
+但需要注意，GPT-2 是在（未公开的）WebText 上训练的，而 OpenWebText 只是这个数据集的开源近似复现。这意味着存在数据集领域差异。实际上，拿 GPT-2 (124M) 检查点直接在 OWT 上微调一段时间，损失会降到约 2.85。这才是更合适的复现基准。
 
-## finetuning
+## 微调
 
-Finetuning is no different than training, we just make sure to initialize from a pretrained model and train with a smaller learning rate. For an example of how to finetune a GPT on new text go to `data/shakespeare` and run `prepare.py` to download the tiny shakespeare dataset and render it into a `train.bin` and `val.bin`, using the OpenAI BPE tokenizer from GPT-2. Unlike OpenWebText this will run in seconds. Finetuning can take very little time, e.g. on a single GPU just a few minutes. Run an example finetuning like:
+微调与训练没有区别，只是确保从预训练模型初始化并使用更小的学习率。要了解如何在新文本上微调 GPT 的示例，请进入 `data/shakespeare` 目录并运行 `prepare.py` 来下载 tiny shakespeare 数据集，使用 GPT-2 的 OpenAI BPE 分词器将其转换为 `train.bin` 和 `val.bin`。与 OpenWebText 不同，这个过程只需几秒钟。微调耗时很短，例如在单个 GPU 上只需几分钟。运行微调示例：
 
 ```sh
 python train.py config/finetune_shakespeare.py
 ```
 
-This will load the config parameter overrides in `config/finetune_shakespeare.py` (I didn't tune them much though). Basically, we initialize from a GPT2 checkpoint with `init_from` and train as normal, except shorter and with a small learning rate. If you're running out of memory try decreasing the model size (they are `{'gpt2', 'gpt2-medium', 'gpt2-large', 'gpt2-xl'}`) or possibly decreasing the `block_size` (context length). The best checkpoint (lowest validation loss) will be in the `out_dir` directory, e.g. in `out-shakespeare` by default, per the config file. You can then run the code in `sample.py --out_dir=out-shakespeare`:
+这会加载 `config/finetune_shakespeare.py` 中的配置参数覆盖（我没怎么调过这些参数）。基本上，我们用 `init_from` 从 GPT-2 检查点初始化，然后正常训练，只是时间更短、学习率更小。如果内存不够，尝试减小模型大小（可选 `{'gpt2', 'gpt2-medium', 'gpt2-large', 'gpt2-xl'}`）或减小 `block_size`（上下文长度）。最佳检查点（最低验证损失）会保存在 `out_dir` 目录中，根据配置文件默认为 `out-shakespeare`。然后你可以运行 `sample.py --out_dir=out-shakespeare`：
 
 ```
 THEODORE:
@@ -187,11 +187,11 @@ Thou art ever a victim, a thing of no worth:
 Thou hast no right, no right, but to be sold.
 ```
 
-Whoa there, GPT, entering some dark place over there. I didn't really tune the hyperparameters in the config too much, feel free to try!
+哇，GPT 走向了一些黑暗的方向。我没有太多调整配置中的超参数，请随意尝试！
 
-## sampling / inference
+## 采样 / 推理
 
-Use the script `sample.py` to sample either from pre-trained GPT-2 models released by OpenAI, or from a model you trained yourself. For example, here is a way to sample from the largest available `gpt2-xl` model:
+使用 `sample.py` 脚本可以从 OpenAI 发布的预训练 GPT-2 模型或你自己训练的模型中采样。例如，以下是从最大的 `gpt2-xl` 模型采样的方法：
 
 ```sh
 python sample.py \
@@ -200,35 +200,35 @@ python sample.py \
     --num_samples=5 --max_new_tokens=100
 ```
 
-If you'd like to sample from a model you trained, use the `--out_dir` to point the code appropriately. You can also prompt the model with some text from a file, e.g. ```python sample.py --start=FILE:prompt.txt```.
+如果你想从自己训练的模型采样，使用 `--out_dir` 指向相应目录。你也可以用文件中的文本作为提示词，例如 ```python sample.py --start=FILE:prompt.txt```。
 
-## efficiency notes
+## 性能说明
 
-For simple model benchmarking and profiling, `bench.py` might be useful. It's identical to what happens in the meat of the training loop of `train.py`, but omits much of the other complexities.
+对于简单的模型基准测试和性能分析，`bench.py` 可能有用。它与 `train.py` 训练循环的核心部分相同，但省略了许多其他复杂性。
 
-Note that the code by default uses [PyTorch 2.0](https://pytorch.org/get-started/pytorch-2.0/). At the time of writing (Dec 29, 2022) this makes `torch.compile()` available in the nightly release. The improvement from the one line of code is noticeable, e.g. cutting down iteration time from ~250ms / iter to 135ms / iter. Nice work PyTorch team!
+注意代码默认使用 [PyTorch 2.0](https://pytorch.org/get-started/pytorch-2.0/)。在撰写时（2022年12月29日），这使得 `torch.compile()` 在 nightly 版本中可用。这一行代码带来的性能提升是明显的，例如将每次迭代时间从约 250ms 降到 135ms。PyTorch 团队干得漂亮！
 
-## todos
+## 待办事项
 
-- Investigate and add FSDP instead of DDP
-- Eval zero-shot perplexities on standard evals (e.g. LAMBADA? HELM? etc.)
-- Finetune the finetuning script, I think the hyperparams are not great
-- Schedule for linear batch size increase during training
-- Incorporate other embeddings (rotary, alibi)
-- Separate out the optim buffers from model params in checkpoints I think
-- Additional logging around network health (e.g. gradient clip events, magnitudes)
-- Few more investigations around better init etc.
+- 研究并添加 FSDP 替代 DDP
+- 在标准评估集上进行零样本困惑度评估（例如 LAMBADA？HELM？等）
+- 优化微调脚本，我觉得当前超参数不太好
+- 训练过程中线性增加批大小的调度
+- 整合其他位置编码（旋转编码 rotary、ALiBi 等）
+- 将优化器缓冲区与模型参数在检查点中分离
+- 添加更多关于网络健康状态的日志（例如梯度裁剪事件、梯度幅度等）
+- 更多关于更好初始化的研究
 
-## troubleshooting
+## 问题排查
 
-Note that by default this repo uses PyTorch 2.0 (i.e. `torch.compile`). This is fairly new and experimental, and not yet available on all platforms (e.g. Windows). If you're running into related error messages try to disable this by adding `--compile=False` flag. This will slow down the code but at least it will run.
+注意本仓库默认使用 PyTorch 2.0（即 `torch.compile`）。这个功能比较新且处于实验阶段，并非所有平台都支持（例如 Windows）。如果遇到相关错误信息，尝试添加 `--compile=False` 标志来禁用。这会降低代码速度，但至少能正常运行。
 
-For some context on this repository, GPT, and language modeling it might be helpful to watch my [Zero To Hero series](https://karpathy.ai/zero-to-hero.html). Specifically, the [GPT video](https://www.youtube.com/watch?v=kCc8FmEb1nY) is popular if you have some prior language modeling context.
+关于本仓库、GPT 和语言模型的背景知识，可以观看我的 [Zero To Hero 系列](https://karpathy.ai/zero-to-hero.html)。特别是 [GPT 视频](https://www.youtube.com/watch?v=kCc8FmEb1nY) 很受欢迎，如果你有一些语言模型的基础知识。
 
-For more questions/discussions feel free to stop by **#nanoGPT** on Discord:
+更多问题和讨论欢迎加入 Discord 的 **#nanoGPT** 频道：
 
 [![](https://dcbadge.vercel.app/api/server/3zy8kqD9Cp?compact=true&style=flat)](https://discord.gg/3zy8kqD9Cp)
 
-## acknowledgements
+## 致谢
 
-All nanoGPT experiments are powered by GPUs on [Lambda labs](https://lambdalabs.com), my favorite Cloud GPU provider. Thank you Lambda labs for sponsoring nanoGPT!
+所有 nanoGPT 实验都由 [Lambda labs](https://lambdalabs.com) 的 GPU 支持，这是我最喜欢的云 GPU 提供商。感谢 Lambda labs 赞助 nanoGPT！

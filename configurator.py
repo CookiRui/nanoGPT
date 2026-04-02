@@ -1,17 +1,17 @@
 """
-Poor Man's Configurator. Probably a terrible idea. Example usage:
+简易配置器。可能不是个好主意。使用示例：
 $ python train.py config/override_file.py --batch_size=32
-this will first run config/override_file.py, then override batch_size to 32
+这会先运行 config/override_file.py，然后将 batch_size 覆盖为 32
 
-The code in this file will be run as follows from e.g. train.py:
+本文件中的代码将如下方式被运行（例如从 train.py）：
 >>> exec(open('configurator.py').read())
 
-So it's not a Python module, it's just shuttling this code away from train.py
-The code in this script then overrides the globals()
+所以它不是一个 Python 模块，只是把这段代码从 train.py 中分离出来
+本脚本中的代码会覆盖 globals()
 
-I know people are not going to love this, I just really dislike configuration
-complexity and having to prepend config. to every single variable. If someone
-comes up with a better simple Python solution I am all ears.
+我知道大家可能不太喜欢这种方式，但我真的不喜欢复杂的配置系统，
+也不喜欢每个变量前面都要加 config. 前缀。如果有人想到更好的
+简单 Python 解决方案，我洗耳恭听。
 """
 
 import sys
@@ -19,29 +19,29 @@ from ast import literal_eval
 
 for arg in sys.argv[1:]:
     if '=' not in arg:
-        # assume it's the name of a config file
+        # 假设它是配置文件的名称
         assert not arg.startswith('--')
         config_file = arg
-        print(f"Overriding config with {config_file}:")
+        print(f"使用配置文件覆盖: {config_file}:")
         with open(config_file) as f:
             print(f.read())
         exec(open(config_file).read())
     else:
-        # assume it's a --key=value argument
+        # 假设它是 --key=value 参数
         assert arg.startswith('--')
         key, val = arg.split('=')
         key = key[2:]
         if key in globals():
             try:
-                # attempt to eval it it (e.g. if bool, number, or etc)
+                # 尝试解析它（例如布尔值、数字等）
                 attempt = literal_eval(val)
             except (SyntaxError, ValueError):
-                # if that goes wrong, just use the string
+                # 如果解析失败，直接使用字符串
                 attempt = val
-            # ensure the types match ok
+            # 确保类型匹配
             assert type(attempt) == type(globals()[key])
-            # cross fingers
-            print(f"Overriding: {key} = {attempt}")
+            # 祈祷一切顺利
+            print(f"覆盖: {key} = {attempt}")
             globals()[key] = attempt
         else:
-            raise ValueError(f"Unknown config key: {key}")
+            raise ValueError(f"未知的配置键: {key}")
