@@ -104,6 +104,44 @@ No relving thee post mose the wear
 
 最后，在 Apple Silicon MacBook 上，使用较新版本的 PyTorch 时记得添加 `--device=mps`（即"Metal Performance Shaders"）；PyTorch 会使用芯片内置的 GPU，可以*显著*加速训练（2-3倍），并允许使用更大的网络。更多信息见 [Issue 28](https://github.com/karpathy/nanoGPT/issues/28)。
 
+## 中文训练
+
+本仓库新增了中文字符级训练支持，使用《西游记》作为训练数据。
+
+首先准备中文数据集：
+
+```sh
+python data/chinese_char/prepare.py
+```
+
+这会从 Gutenberg 下载西游记全文，并创建 `train.bin` 和 `val.bin`。词表大小约 4500+（中文字符远多于英文的 65 个字符）。
+
+**有 GPU** 的情况下训练：
+
+```sh
+python train.py config/train_chinese_char.py
+```
+
+**仅有 CPU** 或 **Windows 上没有 Triton 支持** 时，需要关闭编译：
+
+```sh
+python train.py config/train_chinese_char.py --compile=False
+```
+
+如果想进一步加速 CPU 训练，可以缩小模型：
+
+```sh
+python train.py config/train_chinese_char.py --device=cpu --compile=False --eval_iters=20 --log_interval=1 --block_size=64 --batch_size=12 --n_layer=4 --n_head=4 --n_embd=128 --max_iters=2000 --lr_decay_iters=2000 --dropout=0.0
+```
+
+训练完成后生成中文文本：
+
+```sh
+python sample.py --out_dir=out-chinese-char
+```
+
+> **注意：** 由于中文词表比英文大得多，字符级中文模型需要更多训练轮次才能获得好的效果。
+
 ## 复现 GPT-2
 
 更有经验的深度学习从业者可能更感兴趣的是复现 GPT-2 的结果。那我们开始 - 首先对数据集进行分词处理，本例中使用 [OpenWebText](https://openwebtext2.readthedocs.io/en/latest/)，这是 OpenAI（私有）WebText 的开源复现版本：
@@ -222,6 +260,16 @@ python sample.py \
 ## 问题排查
 
 注意本仓库默认使用 PyTorch 2.0（即 `torch.compile`）。这个功能比较新且处于实验阶段，并非所有平台都支持（例如 Windows）。如果遇到相关错误信息，尝试添加 `--compile=False` 标志来禁用。这会降低代码速度，但至少能正常运行。
+
+**Windows 用户注意：** Windows 上 Triton 不可用，`torch.compile` 会报错。请始终添加 `--compile=False` 参数。
+
+**CUDA 相关：** 如果你有 NVIDIA 显卡但遇到 `Torch not compiled with CUDA enabled` 错误，说明安装了 CPU 版的 PyTorch。需要重新安装 CUDA 版：
+
+```sh
+pip install torch --force-reinstall --index-url https://download.pytorch.org/whl/cu121
+```
+
+安装后用 `python -c "import torch; print(torch.cuda.is_available())"` 验证，输出 `True` 即可。
 
 关于本仓库、GPT 和语言模型的背景知识，可以观看我的 [Zero To Hero 系列](https://karpathy.ai/zero-to-hero.html)。特别是 [GPT 视频](https://www.youtube.com/watch?v=kCc8FmEb1nY) 很受欢迎，如果你有一些语言模型的基础知识。
 
